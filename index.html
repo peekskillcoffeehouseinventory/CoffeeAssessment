@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PCH Coffee Assessment</title>
+<style>
+:root{
+  --cream:#FAF6EE; --card:#fff; --ink:#2B2A28; --muted:#7A746B; --line:#E8E1D4;
+  --teal:#1F6F6B; --teal-d:#17534F; --teal-l:#E3F0EE;
+  --amber:#D9962B; --amber-l:#FBF0DC;
+  --me:#2F8A5B; --me-l:#E2F3E9; --ni:#C0532F; --ni-l:#FBE6DE;
+  --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:15px;line-height:1.4}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{background:var(--teal);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:36px;height:36px;border-radius:10px;background:var(--amber);display:grid;place-items:center;font-size:20px}
+.t1{font-weight:700;font-size:17px}.t2{font-size:12px;opacity:.85}
+#syncBadge{font-size:12px;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:999px;white-space:nowrap}
+nav#nav{display:flex;gap:4px;background:#fff;border-bottom:1px solid var(--line);padding:6px 10px;position:sticky;top:60px;z-index:19;overflow-x:auto}
+nav#nav button{border:0;background:none;padding:8px 14px;border-radius:10px;cursor:pointer;color:var(--muted);font-weight:600;white-space:nowrap}
+nav#nav button.on{background:var(--teal-l);color:var(--teal)}
+nav#nav .ico{display:none}
+main{max-width:880px;margin:0 auto;padding:16px 14px 120px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+h2{margin:4px 0 14px;font-size:20px}
+h3{margin:0 0 10px;font-size:16px;color:var(--teal-d)}
+.muted{color:var(--muted)}.small{font-size:13px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;width:100%;font-weight:400;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--teal-l);border-color:var(--teal)}
+textarea{resize:vertical}
+.grid3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-bottom:8px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid transparent;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600;background:#eee}
+.btn.primary{background:var(--teal);color:#fff}.btn.primary:hover{background:var(--teal-d)}
+.btn.amber{background:var(--amber);color:#fff}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--teal-d)}
+.btn.danger{background:#fff;border-color:#efc9bd;color:var(--ni)}
+.btn.sm{padding:6px 10px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:default}
+.banner{background:var(--amber-l);border:1px solid #f0d9a8;border-radius:var(--radius);padding:10px 14px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+/* objectives */
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.sec-head h3{margin:0}
+.obj{border-top:1px solid var(--line);padding:12px 0}
+.obj:first-of-type{border-top:0}
+.obj-text{font-weight:600;margin-bottom:8px}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ch{border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:10px 8px;cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}
+.ch.me.on{background:var(--me);border-color:var(--me);color:#fff}
+.ch.ni.on{background:var(--ni);border-color:var(--ni);color:#fff}
+.note{margin-top:8px;background:var(--ni-l);border-color:#efc9bd}
+.savebar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:30;box-shadow:0 -4px 14px rgba(0,0,0,.05)}
+.savebar > div:first-child{font-size:13px;color:var(--muted)}
+#markCount{font-weight:700;color:var(--ink)}
+/* photos */
+.photos{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}
+.ph{position:relative;width:110px;height:110px;border-radius:12px;overflow:hidden;background:#eee;border:1px solid var(--line)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .x{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;cursor:pointer;font-weight:700}
+.file-btn{display:inline-flex;flex-direction:row;align-items:center;gap:6px;color:var(--teal-d);font-size:15px}
+/* chips and tables */
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.chip.me{background:var(--me-l);color:var(--me)}.chip.ni{background:var(--ni-l);color:var(--ni)}
+.chip.none{background:#f1eee8;color:var(--muted)}.chip.done{background:var(--teal-l);color:var(--teal)}
+.drink{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;color:var(--muted)}
+.drink.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.chip.good{background:var(--me-l);color:var(--me)}.chip.ok{background:var(--amber-l);color:#9a6410}.chip.low{background:var(--ni-l);color:var(--ni)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700}
+td.c,th.c{text-align:center}
+.tablewrap{overflow-x:auto}
+.cell{display:inline-block;min-width:44px;padding:4px 8px;border-radius:8px;font-weight:700;font-size:13px}
+.cell.good{background:var(--me-l);color:var(--me)}.cell.ok{background:var(--amber-l);color:#9a6410}.cell.low{background:var(--ni-l);color:var(--ni)}.cell.none{color:#bbb}
+.qnav{display:flex;align-items:center;gap:8px}
+.qnav .q{font-weight:700;font-size:17px;min-width:90px;text-align:center}
+.progress{height:10px;background:#efe9dd;border-radius:999px;overflow:hidden;margin:8px 0 4px}
+.progress > div{height:100%;background:var(--teal);border-radius:999px}
+.list-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.list-item:last-child{border-bottom:0}
+.list-item:hover{background:#fcfaf5}
+.name{font-weight:700}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.pcard{border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:#fff}
+.pcard:hover{border-color:var(--teal)}
+.bar{height:8px;background:var(--ni-l);border-radius:999px;overflow:hidden;flex:1;min-width:80px}
+.bar > div{height:100%;background:var(--me)}
+.objline{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line)}
+.objline .t{flex:2;font-size:14px}
+.objline .n{width:70px;text-align:right;font-size:13px;color:var(--muted)}
+.strip{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px}
+.strip figure{margin:0;text-align:center;flex:0 0 auto}
+.strip img{width:150px;height:150px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+.strip figcaption{font-size:12px;color:var(--muted);margin-top:4px;font-weight:600}
+.resline{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.resline:last-child{border-bottom:0}
+.resnote{font-size:13px;color:var(--ni);margin-top:3px}
+.comments{white-space:pre-wrap;background:#fcfaf5;border-radius:10px;padding:10px 12px;border:1px solid var(--line)}
+.focus{background:var(--amber-l);border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.settings-row{display:flex;gap:8px;align-items:center;padding:6px 0}
+.settings-row input[type=text]{flex:1}
+.settings-row.archived input{color:var(--muted);background:#f6f3ee}
+.iconbtn{border:1px solid var(--line);background:#fff;border-radius:8px;width:34px;height:38px;cursor:pointer;flex:0 0 auto}
+.toggle{display:flex;flex-direction:row;align-items:center;gap:6px;font-weight:600;color:var(--muted);white-space:nowrap}
+.toggle input{width:auto}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:90vw;text-align:center}
+#toast.show{opacity:1}#toast.err{background:var(--ni)}
+#busy{position:fixed;inset:0;background:rgba(250,246,238,.75);display:none;place-items:center;z-index:70;font-weight:700;color:var(--teal)}
+#busy.show{display:grid}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;place-items:center;z-index:80;padding:20px}
+#modal.show{display:grid}
+#modal .box{background:#fff;border-radius:var(--radius);padding:18px;max-width:380px;width:100%}
+.empty{text-align:center;padding:28px 10px;color:var(--muted)}
+.print-only{display:none}
+@media (max-width:640px){
+  .grid3{grid-template-columns:1fr 1fr}
+  .grid3 label:first-child{grid-column:1 / -1}
+  nav#nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:25}
+  nav#nav button{display:flex;flex-direction:column;align-items:center;font-size:11px;padding:4px 6px;gap:2px}
+  nav#nav .ico{display:block;font-size:19px}
+  body.has-savebar nav#nav{display:none}
+  main{padding-bottom:140px}
+  .ch{font-size:13px}
+  #toast{bottom:150px}
+}
+@media print{
+  @page{margin:12mm}
+  html,body{background:#fff !important;font-size:12px}
+  header.top,nav#nav,.no-print,.savebar,#toast{display:none !important}
+  .print-only{display:block}
+  main{max-width:none;padding:0}
+  .card{box-shadow:none;break-inside:auto;border-color:#ddd;padding:10px 12px;margin-bottom:10px}
+  .card.keep,.secblock,.resline,tr,figure{break-inside:avoid}
+  h3{break-after:avoid}
+  .strip{flex-wrap:wrap;overflow:visible}
+  .strip img{width:120px;height:120px}
+  .tablewrap{overflow:visible}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><div class="logo">☕</div><div><div class="t1">Coffee Assessment</div><div class="t2">Peekskill Coffee House</div></div></div>
+  <div id="syncBadge"></div>
+</header>
+<nav id="nav"></nav>
+<main id="main"><div class="empty">Loading…</div></main>
+<div id="toast"></div>
+<div id="busy"><div id="busyText">Saving…</div></div>
+<div id="modal"><div class="box"><div id="modalText"></div><div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" id="modalNo">Cancel</button><button class="btn danger" id="modalYes">Yes</button></div></div></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= Config ================= */
+const SECTIONS = ['Espresso and Shots','Milk Steaming','Presentation','Cleanliness'];
+const DEFAULT_OBJECTIVES = {
+  'Espresso and Shots': [
+    'Grinds, doses, and distributes evenly',
+    'Tamps level with consistent pressure',
+    'Purges the group head and wipes the basket before locking in',
+    'Shot runs within target time and volume',
+    'Uses shots promptly, no dead shots'
+  ],
+  'Milk Steaming': [
+    'Purges the steam wand before and after steaming',
+    'Uses the correct milk and amount for the drink',
+    'Stretches milk to the right texture for the drink',
+    'Hits target temperature without scalding',
+    'Wipes the wand immediately after steaming'
+  ],
+  'Presentation': [
+    'Latte art is centered and defined',
+    'Cup is clean with no drips on the rim or sides',
+    'Correct cup, size, and lid for the order',
+    'Drink matches the recipe and build'
+  ],
+  'Cleanliness': [
+    'Knocks out pucks and rinses the portafilter',
+    'Keeps the bar clear and wiped during service',
+    'Rinses pitchers and puts tools back in place',
+    'Follows towel and sanitizer procedures'
+  ]
+};
+const SAMPLE_BARISTAS = ['Aiden','Ally','Ashleigh','Brie','Christine','Dimitri','Ethan','Grace','Jen','Kelly','Marcia','Randy','Vya'];
+const MAX_PHOTOS = 3;
+const DRINKS = ['Espresso','Macchiato','Cortado','Flat White','Cappuccino','Latte'];
+const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbzPUZ4RyigzrgSGwvcXC4-mgOCy7MbKPBSAqn7EF2zQMZljUzbZ6gMxQI7LZL5ZKMsMwA/exec';
+const LS = {data:'pchAssess.data', url:'pchAssess.url', draft:'pchAssess.draft', assessor:'pchAssess.assessor'};
+const VIEWS = [
+  ['assess','Assess','✏️'],
+  ['tracker','Tracker','✅'],
+  ['report','Report Cards','📋'],
+  ['team','Team Report','📊'],
+  ['settings','Settings','⚙️']
+];
+
+/* ================= State ================= */
+let state = {baristas:[], objectives:[], assessments:[]};
+let ui = {view:'assess', trackQ:null, teamQ:null, reportId:null, reportQ:null, reportAid:null};
+let draft = null;
+let loaded = false, loadError = null;
+
+/* ================= Helpers ================= */
+const $ = s => document.querySelector(s);
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+function lsDel(k){try{localStorage.removeItem(k);}catch(e){}}
+function clone(o){return JSON.parse(JSON.stringify(o));}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function quarterOf(ds){const p=String(ds||today()).split('-').map(Number);return p[0]+'-Q'+(Math.floor((p[1]-1)/3)+1);}
+function qLabel(q){const p=q.split('-');return p[1]+' '+p[0];}
+function qShift(q,dl){let [y,n]=q.split('-Q').map(Number);n+=dl;while(n>4){n-=4;y++;}while(n<1){n+=4;y--;}return y+'-Q'+n;}
+function fmtDate(ds){if(!ds)return '';const [y,m,d]=ds.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+function byName(a,b){return a.name.localeCompare(b.name);}
+function activeBaristas(){return state.baristas.filter(b=>b.active).sort(byName);}
+function baristaName(id){const b=state.baristas.find(x=>x.id===id);return b?b.name:'Unknown';}
+function objById(id){return state.objectives.find(o=>o.id===id);}
+function objsIn(sec){return state.objectives.filter(o=>o.section===sec).sort((a,b)=>a.order-b.order);}
+function assessmentsFor(bid){return state.assessments.filter(a=>a.baristaId===bid).sort((a,b)=>b.date.localeCompare(a.date)||String(b.updatedAt).localeCompare(String(a.updatedAt)));}
+function latestIn(bid,q){return assessmentsFor(bid).find(a=>a.quarter===q)||null;}
+function photoSrc(p){return p.data?p.data:(p.id?'https://drive.google.com/thumbnail?id='+encodeURIComponent(p.id)+'&sz=w1000':'');}
+function score(a){
+  const s={me:0,ni:0,sec:{}};SECTIONS.forEach(x=>s.sec[x]={me:0,ni:0});
+  Object.keys(a.results||{}).forEach(oid=>{
+    const r=a.results[oid];if(!r||!r.r)return;
+    const o=objById(oid);const sec=o&&s.sec[o.section]?o.section:null;
+    if(r.r==='ME'){s.me++;if(sec)s.sec[sec].me++;}
+    else if(r.r==='NI'){s.ni++;if(sec)s.sec[sec].ni++;}
+  });
+  return s;
+}
+function tone(me,ni){const t=me+ni;if(!t)return 'none';const p=me/t;if(p>=0.999)return 'good';if(p>=0.75)return 'ok';return 'low';}
+function cell(me,ni){const t=me+ni;return t?`<span class="cell ${tone(me,ni)}">${me}/${t}</span>`:'<span class="cell none">·</span>';}
+
+function toast(msg,kind){const t=$('#toast');t.textContent=msg;t.className='show'+(kind==='err'?' err':'');clearTimeout(toast._t);toast._t=setTimeout(()=>t.className='',2600);}
+function setBusy(on,text){$('#busyText').textContent=text||'Saving…';$('#busy').classList.toggle('show',!!on);}
+function ask(text,yes){
+  return new Promise(res=>{
+    $('#modalText').innerHTML=text;$('#modalYes').textContent=yes||'Yes';$('#modal').classList.add('show');
+    const done=v=>{$('#modal').classList.remove('show');$('#modalYes').onclick=$('#modalNo').onclick=null;res(v);};
+    $('#modalYes').onclick=()=>done(true);$('#modalNo').onclick=()=>done(false);
+  });
+}
+
+/* ================= Storage ================= */
+function saveLocal(){
+  if(api.remote())return true;
+  const ok=lsSet(LS.data,state);
+  if(!ok)toast('Device storage is full. Connect Google Sheets in Settings to keep saving photos.','err');
+  return ok;
+}
+const api = {
+  url(){const v=lsGet(LS.url,null);return v==null?DEFAULT_URL:v;},
+  remote(){return !!this.url();},
+  async load(){
+    if(this.remote()){
+      const r=await fetch(this.url()+'?action=all');const d=await r.json();
+      if(d.error)throw new Error(d.error);return d;
+    }
+    return lsGet(LS.data,null);
+  },
+  async post(payload){
+    const r=await fetch(this.url(),{method:'POST',body:JSON.stringify(payload)});
+    const d=await r.json();if(d.error)throw new Error(d.error);return d;
+  },
+  async saveBaristas(){if(this.remote())await this.post({action:'saveBaristas',baristas:state.baristas});else saveLocal();},
+  async saveObjectives(){if(this.remote())await this.post({action:'saveObjectives',objectives:state.objectives});else saveLocal();},
+  async saveAssessment(a){if(this.remote()){const d=await this.post({action:'saveAssessment',assessment:a});return d.assessment;}return a;},
+  async deleteAssessment(id){if(this.remote())await this.post({action:'deleteAssessment',id});},
+  async importAll(data){if(this.remote()){return await this.post({action:'importAll',data});}return data;}
+};
+function upsertAssessment(a){const i=state.assessments.findIndex(x=>x.id===a.id);if(i>=0)state.assessments[i]=a;else state.assessments.push(a);}
+function seedObjectives(){let n=0;return SECTIONS.flatMap(sec=>DEFAULT_OBJECTIVES[sec].map(text=>({id:uid(),section:sec,text,order:n++,active:true})));}
+function seedBaristas(){return SAMPLE_BARISTAS.map((name,i)=>({id:uid(),name,active:true,order:i}));}
+
+/* ================= Draft ================= */
+function newDraft(bid){return {id:null,baristaId:bid||'',date:today(),assessor:lsGet(LS.assessor,'Jack'),results:{},sectionComments:{},drinks:[],comments:'',photos:[]};}
+function persistDraft(){if(!lsSet(LS.draft,draft)){/* photos may be too big for storage; keep in memory */}}
+function draftObjs(sec){return objsIn(sec).filter(o=>o.active||(draft.results[o.id]&&draft.results[o.id].r));}
+function countMarked(){return Object.values(draft.results).filter(r=>r&&r.r).length;}
+function totalObjs(){return SECTIONS.reduce((n,s)=>n+draftObjs(s).length,0);}
+
+/* ================= Render ================= */
+function render(){
+  $('#nav').innerHTML=VIEWS.map(v=>`<button data-view="${v[0]}" class="${ui.view===v[0]?'on':''}"><span class="ico">${v[2]}</span>${v[1]}</button>`).join('');
+  $('#syncBadge').textContent=api.remote()?'☁ Google Sheets':'💾 This device only';
+  document.body.classList.toggle('has-savebar',ui.view==='assess'&&loaded&&!loadError);
+  const m=$('#main');
+  if(!loaded){m.innerHTML='<div class="empty">Loading…</div>';return;}
+  if(loadError&&ui.view!=='settings'){
+    m.innerHTML=`<div class="card"><h3>Couldn't load data</h3><p class="muted">${esc(loadError)}</p><div class="row"><button class="btn primary" data-act="retry">Try again</button><button class="btn ghost" data-view="settings">Open Settings</button></div></div>`;return;
+  }
+  m.innerHTML=({assess:viewAssess,tracker:viewTracker,report:viewReport,team:viewTeam,settings:viewSettings})[ui.view]();
+}
+function rerenderKeepScroll(){const y=window.scrollY;render();window.scrollTo(0,y);}
+function go(view,opts){Object.assign(ui,opts||{});ui.view=view;render();window.scrollTo(0,0);}
+
+/* ---------- Assess ---------- */
+function viewAssess(){
+  if(!draft)draft=lsGet(LS.draft,null)||newDraft();
+  if(!draft.sectionComments)draft.sectionComments={};
+  if(!draft.drinks)draft.drinks=[];
+  const editing=!!draft.id;
+  const bs=activeBaristas();
+  if(draft.baristaId&&!bs.find(b=>b.id===draft.baristaId)){const b=state.baristas.find(x=>x.id===draft.baristaId);if(b)bs.push(b);}
+  const opts='<option value="">Choose a barista…</option>'+bs.map(b=>`<option value="${b.id}"${b.id===draft.baristaId?' selected':''}>${esc(b.name)}</option>`).join('');
+  let ctx='Counts toward '+qLabel(quarterOf(draft.date));
+  if(draft.baristaId){
+    const prev=assessmentsFor(draft.baristaId).filter(a=>a.id!==draft.id)[0];
+    ctx+=prev?` · Last assessed ${fmtDate(prev.date)}`:' · First assessment';
+    if(latestIn(draft.baristaId,quarterOf(draft.date))&&!editing)ctx+=' (already has one this quarter, this will be added as another)';
+  }
+  return `
+  ${editing?`<div class="banner"><div>Editing <b>${esc(baristaName(draft.baristaId))}</b>'s assessment from ${fmtDate(draft.date)}</div><button class="btn sm ghost" data-act="cancelEdit">Cancel edit</button></div>`:''}
+  <div class="card">
+    <div class="grid3">
+      <label>Barista<select id="fBarista">${opts}</select></label>
+      <label>Date<input type="date" id="fDate" value="${esc(draft.date)}"></label>
+      <label>Assessed by<input id="fAssessor" value="${esc(draft.assessor)}"></label>
+    </div>
+    <div class="muted small">${esc(ctx)}</div>
+  </div>
+  <div class="card"><div class="spread"><h3 style="margin:0">Drinks made</h3><span class="muted small">${draft.drinks.length} picked</span></div>
+    <div class="row" style="margin-top:10px">${DRINKS.map(dk=>`<button class="drink${draft.drinks.includes(dk)?' on':''}" data-act="drink" data-d="${dk}">${dk}</button>`).join('')}</div></div>
+  ${SECTIONS.map(sectionCard).join('')}
+  <div class="card"><h3>Overall comments</h3><textarea id="fComments" rows="4" placeholder="Overall notes, wins, and what to work on next">${esc(draft.comments)}</textarea></div>
+  <div class="card"><h3>Drink photo</h3><p class="muted small" style="margin:0">Snap one of their drinks so you can compare quarter to quarter.</p>
+    <div class="photos" id="photoList">${photosEdit()}</div>
+    <label class="btn ghost file-btn" id="addPhotoBtn" style="${draft.photos.length>=MAX_PHOTOS?'display:none':''}">📷 Add photo<input type="file" accept="image/*" id="fPhoto" hidden></label>
+  </div>
+  <div class="savebar"><div><span id="markCount">${countMarked()}</span> of ${totalObjs()} marked</div>
+    <div class="row"><button class="btn ghost" data-act="clearDraft">${editing?'Discard':'Clear'}</button><button class="btn primary" data-act="saveDraft">${editing?'Save changes':'Save assessment'}</button></div></div>`;
+}
+function sectionCard(sec){
+  const list=draftObjs(sec);
+  const sc=(draft.sectionComments||{})[sec]||'';
+  return `<div class="card"><div class="sec-head"><h3>${esc(sec)}</h3></div>
+  ${list.map(objRow).join('')||'<p class="muted small">No objectives yet. Add some in Settings.</p>'}
+  <label style="margin-top:10px">${esc(sec)} comments<textarea class="secNote" data-sec="${esc(sec)}" rows="2" placeholder="Anything else you noticed in this area">${esc(sc)}</textarea></label></div>`;
+}
+function objRow(o){
+  const r=draft.results[o.id]||{};
+  return `<div class="obj" data-row="${o.id}">
+    <div class="obj-text">${esc(o.text)}${o.active?'':' <span class="chip none">retired</span>'}</div>
+    <div class="choice">
+      <button class="ch me${r.r==='ME'?' on':''}" data-act="mark" data-r="ME" data-oid="${o.id}">Meets Expectations</button>
+      <button class="ch ni${r.r==='NI'?' on':''}" data-act="mark" data-r="NI" data-oid="${o.id}">Needs Improvement</button>
+    </div>
+    ${r.r==='NI'?`<textarea class="note" data-oid="${o.id}" rows="2" placeholder="What happened?">${esc(r.note||'')}</textarea>`:''}
+  </div>`;
+}
+function photosEdit(){return draft.photos.map((p,i)=>`<div class="ph"><img src="${esc(photoSrc(p))}" alt="Drink photo"><button class="x" data-act="rmPhoto" data-i="${i}" title="Remove">×</button></div>`).join('');}
+function refreshPhotos(){$('#photoList').innerHTML=photosEdit();$('#addPhotoBtn').style.display=draft.photos.length>=MAX_PHOTOS?'none':'';}
+
+function compressImage(file){
+  const maxSide=api.remote()?1200:700, q=api.remote()?0.8:0.7;
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onerror=()=>rej(new Error('Could not read photo'));
+    fr.onload=()=>{
+      const img=new Image();
+      img.onerror=()=>rej(new Error('Could not open photo'));
+      img.onload=()=>{
+        let w=img.naturalWidth,h=img.naturalHeight;const s=Math.min(1,maxSide/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
+        const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+        res(c.toDataURL('image/jpeg',q));
+      };
+      img.src=fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+async function saveDraft(){
+  if(!draft.baristaId)return toast('Choose a barista first','err');
+  if(!countMarked())return toast('Mark at least one objective','err');
+  const a=clone(draft);const now=new Date().toISOString();
+  if(!a.id){a.id=uid();a.createdAt=now;}
+  a.updatedAt=now;a.quarter=quarterOf(a.date);
+  Object.keys(a.results).forEach(k=>{const r=a.results[k];if(!r||!r.r)delete a.results[k];else if(r.r==='ME')delete r.note;else r.note=(r.note||'').trim();});
+  a.comments=(a.comments||'').trim();
+  const scs={};Object.keys(a.sectionComments||{}).forEach(k=>{const v=String(a.sectionComments[k]||'').trim();if(v)scs[k]=v;});a.sectionComments=scs;
+  setBusy(true,api.remote()&&a.photos.some(p=>p.data)?'Uploading photo…':'Saving…');
+  try{
+    const saved=await api.saveAssessment(a);
+    upsertAssessment(saved);saveLocal();
+    draft=null;lsDel(LS.draft);
+    toast('Assessment saved');
+    go('report',{reportId:saved.baristaId,reportQ:saved.quarter,reportAid:saved.id});
+  }catch(e){toast('Save failed: '+e.message,'err');}
+  finally{setBusy(false);}
+}
+
+/* ---------- Tracker ---------- */
+function qNav(key){return `<div class="qnav"><button class="btn sm ghost" data-act="q" data-k="${key}" data-d="-1">‹</button><div class="q">${qLabel(ui[key])}</div><button class="btn sm ghost" data-act="q" data-k="${key}" data-d="1">›</button></div>`;}
+function viewTracker(){
+  const q=ui.trackQ, bs=activeBaristas();
+  const rows=bs.map(b=>({b,a:latestIn(b.id,q)}));
+  const done=rows.filter(r=>r.a).length;
+  rows.sort((x,y)=>(!!x.a-!!y.a)||byName(x.b,y.b));
+  return `<div class="card"><div class="spread"><h2 style="margin:0">Quarter Tracker</h2>${qNav('trackQ')}</div>
+    <div class="progress"><div style="width:${bs.length?Math.round(done/bs.length*100):0}%"></div></div>
+    <div class="muted small"><b>${done}</b> of ${bs.length} baristas assessed in ${qLabel(q)}${bs.length-done?` · ${bs.length-done} to go`:' · all done 🎉'}</div></div>
+  <div class="card">${rows.length?rows.map(({b,a})=>{
+    if(!a)return `<div class="list-item" data-act="startFor" data-bid="${b.id}"><div><div class="name">${esc(b.name)}</div><div class="muted small">${lastSeen(b.id)}</div></div><span class="chip none">Not yet · Assess ›</span></div>`;
+    const s=score(a);
+    return `<div class="list-item" data-act="openReport" data-bid="${b.id}" data-q="${q}"><div><div class="name">${esc(b.name)}</div><div class="muted small">${fmtDate(a.date)} · ${esc(a.assessor||'')}</div></div>
+      <div class="row"><span class="chip me">${s.me} meets</span>${s.ni?`<span class="chip ni">${s.ni} needs work</span>`:''}</div></div>`;
+  }).join(''):'<div class="empty">No active baristas. Add them in Settings.</div>'}</div>`;
+}
+function lastSeen(bid){const a=assessmentsFor(bid)[0];return a?'Last assessed '+fmtDate(a.date):'Never assessed';}
+
+/* ---------- Report cards ---------- */
+function viewReport(){
+  const b=state.baristas.find(x=>x.id===ui.reportId);
+  if(!b)return viewReportPicker();
+  const list=assessmentsFor(b.id);
+  const head=`<div class="spread no-print" style="margin-bottom:12px"><button class="btn sm ghost" data-act="pickerBack">‹ All baristas</button>
+    <div class="row"><button class="btn sm ghost" data-act="startFor" data-bid="${b.id}">New assessment</button>${list.length?'<button class="btn sm amber" data-act="print">🖨 Print</button>':''}</div></div>`;
+  if(!list.length)return head+`<div class="card"><h2>${esc(b.name)}</h2><div class="empty">No assessments yet.</div></div>`;
+  const quarters=[...new Set(list.map(a=>a.quarter))].sort();
+  if(!quarters.includes(ui.reportQ))ui.reportQ=quarters[quarters.length-1];
+  const inQ=list.filter(a=>a.quarter===ui.reportQ);
+  const a=inQ.find(x=>x.id===ui.reportAid)||inQ[0];
+  const s=score(a);
+  const qOpts=quarters.slice().reverse().map(q=>`<option value="${q}"${q===ui.reportQ?' selected':''}>${qLabel(q)}</option>`).join('');
+  const dOpts=inQ.length>1?`<select id="rDate" class="no-print" style="width:auto">${inQ.map(x=>`<option value="${x.id}"${x.id===a.id?' selected':''}>${fmtDate(x.date)}</option>`).join('')}</select>`:'';
+
+  const detail=SECTIONS.map(sec=>{
+    const objs=objsIn(sec).filter(o=>o.active||a.results[o.id]);
+    const sc=(a.sectionComments||{})[sec];
+    if(!objs.length&&!sc)return '';
+    return `<div class="secblock" style="margin-top:12px"><div class="spread"><h3 style="margin:0">${esc(sec)}</h3>${cell(s.sec[sec].me,s.sec[sec].ni)}</div>
+    ${objs.map(o=>{const r=a.results[o.id];
+      const chip=!r?'<span class="chip none">Not observed</span>':r.r==='ME'?'<span class="chip me">Meets Expectations</span>':'<span class="chip ni">Needs Improvement</span>';
+      return `<div class="resline"><div><div>${esc(o.text)}</div>${r&&r.r==='NI'&&r.note?`<div class="resnote">${esc(r.note)}</div>`:''}</div><div>${chip}</div></div>`;}).join('')}
+    ${sc?`<div class="comments small" style="margin-top:8px">${esc(sc)}</div>`:''}</div>`;
+  }).join('');
+
+  const histQ=quarters.slice(-6);
+  const prog=`<div class="tablewrap"><table><thead><tr><th>Section</th>${histQ.map(q=>`<th class="c">${qLabel(q)}</th>`).join('')}</tr></thead><tbody>
+    ${SECTIONS.map(sec=>`<tr><td>${esc(sec)}</td>${histQ.map(q=>{const x=latestIn(b.id,q);const sc=score(x);return `<td class="c">${cell(sc.sec[sec].me,sc.sec[sec].ni)}</td>`;}).join('')}</tr>`).join('')}
+    <tr><td><b>Overall</b></td>${histQ.map(q=>{const sc=score(latestIn(b.id,q));return `<td class="c">${cell(sc.me,sc.ni)}</td>`;}).join('')}</tr>
+  </tbody></table></div>`;
+  const shots=quarters.map(q=>{const x=list.find(y=>y.quarter===q&&y.photos&&y.photos.length);return x?{q,p:x.photos[0],a:x}:null;}).filter(Boolean);
+
+  return head+`
+  <div class="print-only" style="margin-bottom:8px;color:#777;font-size:11px">Peekskill Coffee House · Coffee Assessment Report Card</div>
+  <div class="card">
+    <div class="spread"><div><h2 style="margin:0">${esc(b.name)}</h2><div class="muted small">${fmtDate(a.date)} · Assessed by ${esc(a.assessor||'')}</div></div>
+      <div class="row"><select id="rQuarter" class="no-print" style="width:auto">${qOpts}</select>${dOpts}<span class="print-only"><b>${qLabel(ui.reportQ)}</b></span></div></div>
+    ${a.drinks&&a.drinks.length?`<div class="small" style="margin-top:8px"><b>Drinks:</b> ${a.drinks.map(esc).join(', ')}</div>`:''}
+    <div class="row" style="margin-top:10px"><span class="chip me">${s.me} Meets Expectations</span><span class="chip ni">${s.ni} Needs Improvement</span></div>
+    ${detail}
+  </div>
+  ${a.comments?`<div class="card keep"><h3>Overall comments</h3><div class="comments">${esc(a.comments)}</div></div>`:''}
+  ${a.photos&&a.photos.length?`<div class="card no-print"><h3>Photos this assessment</h3><div class="strip">${a.photos.map(p=>`<figure><img src="${esc(photoSrc(p))}" alt="Latte"></figure>`).join('')}</div></div>`:''}
+  <div class="card keep"><h3>Progress by quarter</h3>${prog}</div>
+  ${shots.length?`<div class="card keep"><h3>Drink progress</h3><div class="strip">${shots.map(x=>`<figure><img src="${esc(photoSrc(x.p))}" alt="Drink ${qLabel(x.q)}"><figcaption>${qLabel(x.q)}<div style="margin-top:4px">${(()=>{const sc=score(x.a);return cell(sc.me,sc.ni);})()}</div><div style="font-weight:400">met</div></figcaption></figure>`).join('')}</div></div>`:''}
+  <div class="row no-print"><button class="btn ghost" data-act="editA" data-aid="${a.id}">Edit this assessment</button><button class="btn danger" data-act="delA" data-aid="${a.id}">Delete</button></div>`;
+}
+function viewReportPicker(){
+  const bs=state.baristas.slice().sort((a,b)=>(b.active-a.active)||byName(a,b));
+  return `<h2>Report Cards</h2><div class="pgrid">${bs.map(b=>{
+    const a=assessmentsFor(b.id)[0];const s=a?score(a):null;
+    return `<div class="pcard" data-act="openReport" data-bid="${b.id}"><div class="name">${esc(b.name)}${b.active?'':' <span class="chip none">inactive</span>'}</div>
+      <div class="muted small">${a?qLabel(a.quarter)+' · '+fmtDate(a.date):'No assessments yet'}</div>
+      ${s?`<div style="margin-top:6px">${cell(s.me,s.ni)}</div>`:''}</div>`;}).join('')||'<div class="empty">No baristas yet.</div>'}</div>`;
+}
+
+/* ---------- Team report ---------- */
+function viewTeam(){
+  const q=ui.teamQ;
+  const bs=activeBaristas();
+  const done=bs.filter(b=>latestIn(b.id,q));
+  const extra=state.baristas.filter(b=>!b.active&&latestIn(b.id,q));
+  const rowsB=bs.concat(extra);
+  const tot={me:0,ni:0};const perObj={};
+  rowsB.forEach(b=>{const a=latestIn(b.id,q);if(!a)return;Object.keys(a.results).forEach(oid=>{const r=a.results[oid];if(!r||!r.r)return;
+    perObj[oid]=perObj[oid]||{me:0,ni:0,who:[]};if(r.r==='ME'){perObj[oid].me++;tot.me++;}else{perObj[oid].ni++;tot.ni++;perObj[oid].who.push(b.name);}});});
+  const focus=Object.keys(perObj).filter(k=>perObj[k].ni&&objById(k)).sort((a,b)=>perObj[b].ni-perObj[a].ni).slice(0,3);
+  const matrix=`<div class="tablewrap"><table><thead><tr><th>Barista</th>${SECTIONS.map(s=>`<th class="c">${esc(s)}</th>`).join('')}<th class="c">Overall</th><th>Date</th></tr></thead><tbody>
+    ${rowsB.map(b=>{const a=latestIn(b.id,q);if(!a)return `<tr><td>${esc(b.name)}</td><td colspan="${SECTIONS.length+2}" class="muted small">Not assessed yet</td></tr>`;
+      const s=score(a);return `<tr><td><b>${esc(b.name)}</b></td>${SECTIONS.map(sec=>`<td class="c">${cell(s.sec[sec].me,s.sec[sec].ni)}</td>`).join('')}<td class="c">${cell(s.me,s.ni)}</td><td class="small muted">${fmtDate(a.date)}</td></tr>`;}).join('')}
+  </tbody></table></div>`;
+  const breakdown=SECTIONS.map(sec=>{const objs=objsIn(sec).filter(o=>perObj[o.id]);if(!objs.length)return '';
+    return `<div style="margin-top:10px"><div class="small" style="font-weight:700;color:var(--teal-d)">${esc(sec)}</div>${objs.map(o=>{const p=perObj[o.id];const t=p.me+p.ni;
+      return `<div class="objline"><div class="t">${esc(o.text)}</div><div class="bar"><div style="width:${Math.round(p.me/t*100)}%"></div></div><div class="n">${p.me}/${t} meet</div></div>`;}).join('')}</div>`;}).join('');
+  return `<div class="print-only" style="margin-bottom:8px;color:#777;font-size:11px">Peekskill Coffee House · Team Coffee Assessment</div>
+  <div class="card"><div class="spread"><h2 style="margin:0">Team Report · ${qLabel(q)}</h2><div class="row no-print">${qNav('teamQ')}<button class="btn sm amber" data-act="print">🖨 Print</button></div></div>
+    <div class="row" style="margin-top:10px"><span class="chip done">${done.length} of ${bs.length} assessed</span>${tot.me+tot.ni?`<span class="chip me">${Math.round(tot.me/(tot.me+tot.ni)*100)}% of checks met</span>`:''}</div></div>
+  ${done.length||extra.length?`
+  ${focus.length?`<div class="card"><h3>Coaching focus</h3>${focus.map(k=>`<div class="focus"><b>${esc(objById(k).text)}</b><div class="small muted">${perObj[k].ni} need${perObj[k].ni>1?'':'s'} improvement: ${esc(perObj[k].who.join(', '))}</div></div>`).join('')}</div>`:''}
+  <div class="card"><h3>Where everyone is</h3>${matrix}<p class="muted small" style="margin:8px 0 0">Numbers show objectives met out of objectives observed, using each person's latest assessment this quarter.</p></div>
+  <div class="card"><h3>By objective</h3>${breakdown}</div>`
+  :`<div class="card"><div class="empty">No assessments in ${qLabel(q)} yet.</div></div>`}`;
+}
+
+/* ---------- Settings ---------- */
+function viewSettings(){
+  const bs=state.baristas.slice().sort((a,b)=>(b.active-a.active)||byName(a,b));
+  const url=api.url();
+  return `<h2>Settings</h2>
+  <div class="card"><h3>Baristas</h3><p class="muted small" style="margin-top:0">Uncheck Active to hide someone from the tracker without losing their history.</p>
+    ${bs.map(b=>`<div class="settings-row${b.active?'':' archived'}"><input type="text" class="bName" data-bid="${b.id}" value="${esc(b.name)}"><label class="toggle"><input type="checkbox" class="bActive" data-bid="${b.id}"${b.active?' checked':''}>Active</label><button class="iconbtn" data-act="rmBarista" data-bid="${b.id}" title="Remove">🗑</button></div>`).join('')}
+    <div class="settings-row"><input type="text" id="newBarista" placeholder="Add a barista"><button class="btn primary sm" data-act="addBarista">Add</button></div>
+  </div>
+  <div class="card"><h3>Objectives</h3><p class="muted small" style="margin-top:0">Edits apply to new assessments. Removing one that has been used retires it so old report cards stay intact.</p>
+    ${SECTIONS.map(sec=>`<div style="margin-top:12px"><div class="small" style="font-weight:700;color:var(--teal-d)">${esc(sec)}</div>
+      ${objsIn(sec).map((o,i,arr)=>`<div class="settings-row${o.active?'':' archived'}"><input type="text" class="oText" data-oid="${o.id}" value="${esc(o.text)}">
+        ${o.active?`<button class="iconbtn" data-act="oMove" data-oid="${o.id}" data-d="-1"${i===0?' disabled':''}>↑</button><button class="iconbtn" data-act="oMove" data-oid="${o.id}" data-d="1"${i===arr.length-1?' disabled':''}>↓</button><button class="iconbtn" data-act="oRm" data-oid="${o.id}" title="Remove">🗑</button>`
+        :`<button class="btn sm ghost" data-act="oRestore" data-oid="${o.id}">Restore</button>`}</div>`).join('')}
+      <div class="settings-row"><input type="text" class="newObj" data-sec="${esc(sec)}" placeholder="Add an objective"><button class="btn sm ghost" data-act="addObj" data-sec="${esc(sec)}">Add</button></div></div>`).join('')}
+  </div>
+  <div class="card"><h3>Google Sheets connection</h3>
+    <p class="muted small" style="margin-top:0">${url?'Connected. Everyone using this link sees the same data, and photos save to Google Drive.':'Right now data is saved on this device only. Paste your Apps Script web app URL to share data across phones and computers.'}</p>
+    <div class="settings-row"><input type="text" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(url)}"></div>
+    <div class="row"><button class="btn primary sm" data-act="saveUrl">Save and connect</button>${url?'<button class="btn ghost sm" data-act="clearUrl">Disconnect</button>':''}</div>
+  </div>
+  <div class="card"><h3>Backup</h3><p class="muted small" style="margin-top:0">Download everything as a file, or load a backup. Loading a backup also works for moving data from this device into Google Sheets once connected.</p>
+    <div class="row"><button class="btn ghost sm" data-act="export">⬇ Download backup</button><label class="btn ghost sm file-btn">⬆ Load backup<input type="file" accept=".json,application/json" id="fImport" hidden></label></div>
+  </div>`;
+}
+
+/* ================= Events ================= */
+document.addEventListener('click',async e=>{
+  const v=e.target.closest('[data-view]');
+  if(v){if(v.dataset.view==='report')ui.reportId=null;go(v.dataset.view);return;}
+  const el=e.target.closest('[data-act]');if(!el||el.disabled)return;
+  const d=el.dataset;
+  switch(d.act){
+    case 'retry': loaded=false;loadError=null;render();init();break;
+    case 'mark':{
+      const cur=draft.results[d.oid];
+      if(cur&&cur.r===d.r)delete draft.results[d.oid];
+      else draft.results[d.oid]={r:d.r,note:(cur&&cur.note)||''};
+      const row=document.querySelector(`[data-row="${d.oid}"]`);
+      row.outerHTML=objRow(objById(d.oid));
+      $('#markCount').textContent=countMarked();persistDraft();
+      if(d.r==='NI'&&draft.results[d.oid]){const t=document.querySelector(`textarea.note[data-oid="${d.oid}"]`);if(t)t.focus();}
+      break;}
+    case 'drink':{const i=draft.drinks.indexOf(d.d);if(i>=0)draft.drinks.splice(i,1);else draft.drinks.push(d.d);
+      draft.drinks.sort((x,y)=>DRINKS.indexOf(x)-DRINKS.indexOf(y));persistDraft();rerenderKeepScroll();break;}
+    case 'rmPhoto': draft.photos.splice(Number(d.i),1);persistDraft();refreshPhotos();break;
+    case 'saveDraft': saveDraft();break;
+    case 'clearDraft':
+      if(countMarked()||draft.comments||draft.photos.length){if(!await ask(draft.id?'Discard your changes to this assessment?':'Clear this assessment and start over?','Yes, clear'))return;}
+      draft=newDraft();lsDel(LS.draft);render();window.scrollTo(0,0);break;
+    case 'cancelEdit': draft=newDraft();lsDel(LS.draft);render();break;
+    case 'q': ui[d.k]=qShift(ui[d.k],Number(d.d));render();break;
+    case 'startFor':
+      if(draft&&!draft.id&&(countMarked()||draft.comments)&&draft.baristaId!==d.bid){if(!await ask('You have an unsaved assessment in progress. Start a new one for '+esc(baristaName(d.bid))+' instead?','Start new'))return;}
+      if(!draft||draft.id||draft.baristaId!==d.bid){draft=newDraft(d.bid);persistDraft();}
+      go('assess');break;
+    case 'openReport': go('report',{reportId:d.bid,reportQ:d.q||null,reportAid:null});break;
+    case 'pickerBack': go('report',{reportId:null});break;
+    case 'print': window.print();break;
+    case 'editA':{const a=state.assessments.find(x=>x.id===d.aid);if(!a)return;
+      if(draft&&!draft.id&&(countMarked()||draft.comments)){if(!await ask('This will replace the unsaved assessment you have in progress. Continue?','Continue'))return;}
+      draft=clone(a);persistDraft();go('assess');break;}
+    case 'delA':{const a=state.assessments.find(x=>x.id===d.aid);if(!a)return;
+      if(!await ask(`Delete ${esc(baristaName(a.baristaId))}'s assessment from ${fmtDate(a.date)}? This can't be undone.`,'Delete'))return;
+      setBusy(true,'Deleting…');
+      try{await api.deleteAssessment(a.id);state.assessments=state.assessments.filter(x=>x.id!==a.id);saveLocal();ui.reportAid=null;render();toast('Deleted');}
+      catch(err){toast('Delete failed: '+err.message,'err');}finally{setBusy(false);}
+      break;}
+    case 'addBarista':{const inp=$('#newBarista');const name=inp.value.trim();if(!name)return;
+      state.baristas.push({id:uid(),name,active:true,order:state.baristas.length});await persist('baristas');render();$('#newBarista').focus();break;}
+    case 'rmBarista':{const b=state.baristas.find(x=>x.id===d.bid);if(!b)return;
+      if(assessmentsFor(b.id).length){if(!await ask(esc(b.name)+' has assessments on file, so they will be marked inactive instead of removed.','Mark inactive'))return;b.active=false;}
+      else{if(!await ask('Remove '+esc(b.name)+'?','Remove'))return;state.baristas=state.baristas.filter(x=>x.id!==b.id);}
+      await persist('baristas');render();break;}
+    case 'addObj':{const inp=document.querySelector(`input.newObj[data-sec="${d.sec}"]`);const text=inp.value.trim();if(!text)return;
+      const max=Math.max(-1,...state.objectives.map(o=>o.order));state.objectives.push({id:uid(),section:d.sec,text,order:max+1,active:true});
+      await persist('objectives');rerenderKeepScroll();break;}
+    case 'oMove':{const o=objById(d.oid);const arr=objsIn(o.section).filter(x=>x.active);const i=arr.indexOf(o),j=i+Number(d.d);if(j<0||j>=arr.length)return;
+      const t=arr[j].order;arr[j].order=o.order;o.order=t;await persist('objectives');rerenderKeepScroll();break;}
+    case 'oRm':{const o=objById(d.oid);const used=state.assessments.some(a=>a.results&&a.results[o.id]);
+      if(!await ask(used?'This objective has been used before. Retire it? Old report cards will still show it.':'Remove this objective?',used?'Retire':'Remove'))return;
+      if(used)o.active=false;else state.objectives=state.objectives.filter(x=>x.id!==o.id);
+      await persist('objectives');rerenderKeepScroll();break;}
+    case 'oRestore':{objById(d.oid).active=true;await persist('objectives');rerenderKeepScroll();break;}
+    case 'saveUrl':{const u=$('#sUrl').value.trim();if(!u)return toast('Paste the web app URL first','err');
+      if(!/^https:\/\/script\.google\.com\//.test(u))return toast('That does not look like an Apps Script URL','err');
+      const prev=api.url();lsSet(LS.url,u);setBusy(true,'Connecting…');
+      try{const dd=await api.load();applyData(dd);await ensureSeed();loadError=null;toast('Connected to Google Sheets');render();}
+      catch(err){lsSet(LS.url,prev);toast('Could not connect: '+err.message,'err');}
+      finally{setBusy(false);}break;}
+    case 'clearUrl':{if(!await ask('Disconnect from Google Sheets? The app will go back to the data saved on this device.','Disconnect'))return;
+      lsSet(LS.url,'');applyData(lsGet(LS.data,null)||{});await ensureSeed();loadError=null;render();break;}
+    case 'export':{const blob=new Blob([JSON.stringify(state,null,1)],{type:'application/json'});const aEl=document.createElement('a');
+      aEl.href=URL.createObjectURL(blob);aEl.download='coffee-assessment-backup-'+today()+'.json';document.body.appendChild(aEl);aEl.click();aEl.remove();break;}
+  }
+});
+
+async function persist(what){
+  try{if(what==='baristas')await api.saveBaristas();else await api.saveObjectives();}
+  catch(e){toast('Save failed: '+e.message,'err');}
+}
+
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='fAssessor'){draft.assessor=t.value;lsSet(LS.assessor,t.value);persistDraft();}
+  else if(t.id==='fComments'){draft.comments=t.value;persistDraft();}
+  else if(t.classList.contains('secNote')){draft.sectionComments=draft.sectionComments||{};draft.sectionComments[t.dataset.sec]=t.value;persistDraft();}
+  else if(t.classList.contains('note')){const r=draft.results[t.dataset.oid];if(r){r.note=t.value;persistDraft();}}
+});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='fBarista'){draft.baristaId=t.value;persistDraft();rerenderKeepScroll();}
+  else if(t.id==='fDate'){draft.date=t.value||today();persistDraft();rerenderKeepScroll();}
+  else if(t.id==='fPhoto'){
+    const f=t.files&&t.files[0];if(!f)return;
+    try{setBusy(true,'Processing photo…');const data=await compressImage(f);draft.photos.push({data});persistDraft();refreshPhotos();}
+    catch(err){toast(err.message,'err');}finally{setBusy(false);t.value='';}
+  }
+  else if(t.id==='rQuarter'){ui.reportQ=t.value;ui.reportAid=null;render();}
+  else if(t.id==='rDate'){ui.reportAid=t.value;render();}
+  else if(t.classList.contains('bName')){const b=state.baristas.find(x=>x.id===t.dataset.bid);const v=t.value.trim();if(b&&v){b.name=v;await persist('baristas');}}
+  else if(t.classList.contains('bActive')){const b=state.baristas.find(x=>x.id===t.dataset.bid);if(b){b.active=t.checked;await persist('baristas');rerenderKeepScroll();}}
+  else if(t.classList.contains('oText')){const o=objById(t.dataset.oid);const v=t.value.trim();if(o&&v){o.text=v;await persist('objectives');}}
+  else if(t.id==='fImport'){
+    const f=t.files&&t.files[0];if(!f)return;
+    try{
+      const data=JSON.parse(await f.text());
+      if(!data||!Array.isArray(data.baristas)||!Array.isArray(data.objectives)||!Array.isArray(data.assessments))throw new Error('Not a Coffee Assessment backup');
+      if(!await ask(`Load this backup? It has ${data.baristas.length} baristas and ${data.assessments.length} assessments, and will replace what is ${api.remote()?'in Google Sheets':'on this device'} now.`,'Load backup'))return;
+      setBusy(true,'Loading backup…');
+      const res=await api.importAll(data);applyData(api.remote()?res:data);saveLocal();render();toast('Backup loaded');
+    }catch(err){toast('Could not load backup: '+err.message,'err');}
+    finally{setBusy(false);t.value='';}
+  }
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Enter')return;
+  if(e.target.id==='newBarista'){e.preventDefault();document.querySelector('[data-act="addBarista"]').click();}
+  else if(e.target.classList.contains('newObj')){e.preventDefault();document.querySelector(`[data-act="addObj"][data-sec="${e.target.dataset.sec}"]`).click();}
+});
+
+/* ================= Init ================= */
+function applyData(d){
+  d=d||{};
+  state.baristas=(d.baristas||[]).map(b=>({...b,active:b.active!==false&&b.active!=='false',order:Number(b.order)||0}));
+  state.objectives=(d.objectives||[]).map(o=>({...o,active:o.active!==false&&o.active!=='false',order:Number(o.order)||0}));
+  state.assessments=(d.assessments||[]).map(a=>({...a,results:a.results||{},sectionComments:a.sectionComments||{},drinks:a.drinks||[],photos:a.photos||[]}));
+}
+async function ensureSeed(){
+  if(!state.objectives.length){state.objectives=seedObjectives();await api.saveObjectives();}
+  if(!state.baristas.length&&!state.assessments.length){state.baristas=seedBaristas();await api.saveBaristas();}
+  saveLocal();
+}
+async function init(){
+  const q=quarterOf(today());ui.trackQ=ui.teamQ=q;
+  render();
+  try{applyData(await api.load());await ensureSeed();loadError=null;}
+  catch(e){loadError=e.message||String(e);}
+  loaded=true;render();
+}
+init();
+})();
+</script>
+</body>
+</html>
