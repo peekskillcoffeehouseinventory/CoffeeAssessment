@@ -22,6 +22,7 @@
   --radius:14px;
 }
 *{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 html,body{margin:0;background:var(--cream);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;font-size:15px;line-height:1.4}
 button,input,select,textarea{font:inherit;color:inherit}
 header.top{background:var(--teal);color:#fff;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:0;z-index:20}
@@ -42,6 +43,13 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;
 input,select,textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff;width:100%;font-weight:400;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--teal-l);border-color:var(--teal)}
 textarea{resize:vertical}
+.grid3 > label{min-width:0}
+input,select{height:44px}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;display:block;text-align:left;line-height:22px}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
+.matrix th:first-child,.matrix td:first-child{position:sticky;left:0;background:#fff;z-index:1;box-shadow:6px 0 6px -6px rgba(0,0,0,.15)}
+.matrix th{white-space:nowrap}
+.short{display:none}
 .grid3{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-bottom:8px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
@@ -136,6 +144,12 @@ td.c,th.c{text-align:center}
   nav#nav .ico{display:block;font-size:19px}
   main{padding-bottom:170px}
   .ch{font-size:13px}
+  .matrix .long{display:none}
+  .matrix .short{display:inline}
+  .matrix th,.matrix td{padding:8px 3px}
+  .matrix .dcol{display:none}
+  .matrix .cell{min-width:34px;padding:4px 3px;font-size:12px}
+  .matrix th{font-size:10px;letter-spacing:.02em}
   #toast{bottom:150px}
 }
 @media print{
@@ -501,9 +515,10 @@ function viewTeam(){
   rowsB.forEach(b=>{const a=latestIn(b.id,q);if(!a)return;Object.keys(a.results).forEach(oid=>{const r=a.results[oid];if(!r||!r.r)return;
     perObj[oid]=perObj[oid]||{me:0,ni:0,who:[]};if(r.r==='ME'){perObj[oid].me++;tot.me++;}else{perObj[oid].ni++;tot.ni++;perObj[oid].who.push(b.name);}});});
   const focus=Object.keys(perObj).filter(k=>perObj[k].ni&&objById(k)).sort((a,b)=>perObj[b].ni-perObj[a].ni).slice(0,3);
-  const matrix=`<div class="tablewrap"><table><thead><tr><th>Barista</th>${SECTIONS.map(s=>`<th class="c">${esc(s)}</th>`).join('')}<th class="c">Overall</th><th>Date</th></tr></thead><tbody>
-    ${rowsB.map(b=>{const a=latestIn(b.id,q);if(!a)return `<tr><td>${esc(b.name)}</td><td colspan="${SECTIONS.length+2}" class="muted small">Not assessed yet</td></tr>`;
-      const s=score(a);return `<tr><td><b>${esc(b.name)}</b></td>${SECTIONS.map(sec=>`<td class="c">${cell(s.sec[sec].me,s.sec[sec].ni)}</td>`).join('')}<td class="c">${cell(s.me,s.ni)}</td><td class="small muted">${fmtDate(a.date)}</td></tr>`;}).join('')}
+  const SHORT={"Espresso and Shots": "Espresso", "Milk Steaming": "Milk", "Presentation": "Present.", "Cleanliness": "Clean"};
+  const matrix=`<div class="tablewrap"><table class="matrix"><thead><tr><th>Barista</th>${SECTIONS.map(s=>`<th class="c"><span class="long">${esc(s)}</span><span class="short">${esc(SHORT[s]||s)}</span></th>`).join('')}<th class="c"><span class="long">Overall</span><span class="short">Total</span></th><th class="dcol">Date</th></tr></thead><tbody>
+    ${rowsB.map(b=>{const a=latestIn(b.id,q);if(!a)return `<tr><td class="muted">${esc(b.name)}</td>${SECTIONS.map(()=>'<td class="c"><span class="cell none">·</span></td>').join('')}<td class="c"><span class="cell none">·</span></td><td class="dcol"></td></tr>`;
+      const s=score(a);return `<tr><td><b>${esc(b.name)}</b></td>${SECTIONS.map(sec=>`<td class="c">${cell(s.sec[sec].me,s.sec[sec].ni)}</td>`).join('')}<td class="c">${cell(s.me,s.ni)}</td><td class="small muted dcol" style="white-space:nowrap">${fmtDate(a.date)}</td></tr>`;}).join('')}
   </tbody></table></div>`;
   const breakdown=SECTIONS.map(sec=>{const objs=objsIn(sec).filter(o=>perObj[o.id]);if(!objs.length)return '';
     return `<div style="margin-top:10px"><div class="small" style="font-weight:700;color:var(--teal-d)">${esc(sec)}</div>${objs.map(o=>{const p=perObj[o.id];const t=p.me+p.ni;
@@ -513,7 +528,7 @@ function viewTeam(){
     <div class="row" style="margin-top:10px"><span class="chip done">${done.length} of ${bs.length} assessed</span>${tot.me+tot.ni?`<span class="chip me">${Math.round(tot.me/(tot.me+tot.ni)*100)}% of checks met</span>`:''}</div></div>
   ${done.length||extra.length?`
   ${focus.length?`<div class="card"><h3>Coaching focus</h3>${focus.map(k=>`<div class="focus"><b>${esc(objById(k).text)}</b><div class="small muted">${perObj[k].ni} need${perObj[k].ni>1?'':'s'} improvement: ${esc(perObj[k].who.join(', '))}</div></div>`).join('')}</div>`:''}
-  <div class="card"><h3>Where everyone is</h3>${matrix}<p class="muted small" style="margin:8px 0 0">Numbers show objectives met out of objectives observed, using each person's latest assessment this quarter.</p></div>
+  <div class="card"><h3>Where everyone is</h3>${matrix}<p class="muted small" style="margin:8px 0 0">Grey names haven't been assessed this quarter. Numbers show objectives met out of objectives observed, using each person's latest assessment this quarter.</p></div>
   <div class="card"><h3>By objective</h3>${breakdown}</div>`
   :`<div class="card"><div class="empty">No assessments in ${qLabel(q)} yet.</div></div>`}`;
 }
