@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PCH Coffee Assessment</title>
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-title" content="Coffee Assessment">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1F6F6B">
+<meta property="og:title" content="PCH Coffee Assessment">
+<meta property="og:description" content="Barista coffee assessments for Peekskill Coffee House">
+<meta property="og:image" content="https://peekskillcoffeehouseinventory.github.io/CoffeeAssessment/icon.png">
+<meta property="og:url" content="https://peekskillcoffeehouseinventory.github.io/CoffeeAssessment/">
 <style>
 :root{
   --cream:#FAF6EE; --card:#fff; --ink:#2B2A28; --muted:#7A746B; --line:#E8E1D4;
@@ -121,11 +130,11 @@ td.c,th.c{text-align:center}
 @media (max-width:640px){
   .grid3{grid-template-columns:1fr 1fr}
   .grid3 label:first-child{grid-column:1 / -1}
-  nav#nav{position:fixed;top:auto;bottom:0;left:0;right:0;border-top:1px solid var(--line);border-bottom:0;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:25}
+  nav#nav{position:fixed;top:auto;bottom:0;left:0;right:0;height:calc(60px + env(safe-area-inset-bottom));align-items:flex-start;border-top:1px solid var(--line);border-bottom:0;justify-content:space-around;padding:6px 4px env(safe-area-inset-bottom);z-index:25}
+  .savebar{bottom:calc(60px + env(safe-area-inset-bottom));padding-bottom:10px;box-shadow:0 -2px 8px rgba(0,0,0,.05)}
   nav#nav button{display:flex;flex-direction:column;align-items:center;font-size:11px;padding:4px 6px;gap:2px}
   nav#nav .ico{display:block;font-size:19px}
-  body.has-savebar nav#nav{display:none}
-  main{padding-bottom:140px}
+  main{padding-bottom:170px}
   .ch{font-size:13px}
   #toast{bottom:150px}
 }
@@ -192,7 +201,7 @@ const DEFAULT_OBJECTIVES = {
 };
 const SAMPLE_BARISTAS = ['Aiden','Ally','Ashleigh','Brie','Christine','Dimitri','Ethan','Grace','Jen','Kelly','Marcia','Randy','Vya'];
 const MAX_PHOTOS = 3;
-const DRINKS = ['Espresso','Macchiato','Cortado','Flat White','Cappuccino','Latte'];
+const DEFAULT_DRINKS = ['Espresso','Macchiato','Cortado','Flat White','Cappuccino','Latte'];
 const DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbzPUZ4RyigzrgSGwvcXC4-mgOCy7MbKPBSAqn7EF2zQMZljUzbZ6gMxQI7LZL5ZKMsMwA/exec';
 const LS = {data:'pchAssess.data', url:'pchAssess.url', draft:'pchAssess.draft', assessor:'pchAssess.assessor'};
 const VIEWS = [
@@ -204,7 +213,7 @@ const VIEWS = [
 ];
 
 /* ================= State ================= */
-let state = {baristas:[], objectives:[], assessments:[]};
+let state = {baristas:[], objectives:[], drinks:[], assessments:[]};
 let ui = {view:'assess', trackQ:null, teamQ:null, reportId:null, reportQ:null, reportAid:null};
 let draft = null;
 let loaded = false, loadError = null;
@@ -225,6 +234,7 @@ function fmtDate(ds){if(!ds)return '';const [y,m,d]=ds.split('-').map(Number);re
 function byName(a,b){return a.name.localeCompare(b.name);}
 function activeBaristas(){return state.baristas.filter(b=>b.active).sort(byName);}
 function baristaName(id){const b=state.baristas.find(x=>x.id===id);return b?b.name:'Unknown';}
+function drinkList(){return state.drinks.filter(d=>d.active!==false).sort((a,b)=>a.order-b.order).map(d=>d.name);}
 function objById(id){return state.objectives.find(o=>o.id===id);}
 function objsIn(sec){return state.objectives.filter(o=>o.section===sec).sort((a,b)=>a.order-b.order);}
 function assessmentsFor(bid){return state.assessments.filter(a=>a.baristaId===bid).sort((a,b)=>b.date.localeCompare(a.date)||String(b.updatedAt).localeCompare(String(a.updatedAt)));}
@@ -261,7 +271,7 @@ function saveLocal(){
   return ok;
 }
 const api = {
-  url(){const v=lsGet(LS.url,null);return v==null?DEFAULT_URL:v;},
+  url(){return DEFAULT_URL;},
   remote(){return !!this.url();},
   async load(){
     if(this.remote()){
@@ -275,6 +285,7 @@ const api = {
     const d=await r.json();if(d.error)throw new Error(d.error);return d;
   },
   async saveBaristas(){if(this.remote())await this.post({action:'saveBaristas',baristas:state.baristas});else saveLocal();},
+  async saveDrinks(){if(this.remote())await this.post({action:'saveDrinks',drinks:state.drinks});else saveLocal();},
   async saveObjectives(){if(this.remote())await this.post({action:'saveObjectives',objectives:state.objectives});else saveLocal();},
   async saveAssessment(a){if(this.remote()){const d=await this.post({action:'saveAssessment',assessment:a});return d.assessment;}return a;},
   async deleteAssessment(id){if(this.remote())await this.post({action:'deleteAssessment',id});},
@@ -332,7 +343,7 @@ function viewAssess(){
     <div class="muted small">${esc(ctx)}</div>
   </div>
   <div class="card"><div class="spread"><h3 style="margin:0">Drinks made</h3><span class="muted small">${draft.drinks.length} picked</span></div>
-    <div class="row" style="margin-top:10px">${DRINKS.map(dk=>`<button class="drink${draft.drinks.includes(dk)?' on':''}" data-act="drink" data-d="${dk}">${dk}</button>`).join('')}</div></div>
+    <div class="row" style="margin-top:10px">${drinkList().concat(draft.drinks.filter(x=>!drinkList().includes(x))).map(dk=>`<button class="drink${draft.drinks.includes(dk)?' on':''}" data-act="drink" data-d="${esc(dk)}">${esc(dk)}</button>`).join('')}</div></div>
   ${SECTIONS.map(sectionCard).join('')}
   <div class="card"><h3>Overall comments</h3><textarea id="fComments" rows="4" placeholder="Overall notes, wins, and what to work on next">${esc(draft.comments)}</textarea></div>
   <div class="card"><h3>Drink photo</h3><p class="muted small" style="margin:0">Snap one of their drinks so you can compare quarter to quarter.</p>
@@ -516,20 +527,16 @@ function viewSettings(){
     ${bs.map(b=>`<div class="settings-row${b.active?'':' archived'}"><input type="text" class="bName" data-bid="${b.id}" value="${esc(b.name)}"><label class="toggle"><input type="checkbox" class="bActive" data-bid="${b.id}"${b.active?' checked':''}>Active</label><button class="iconbtn" data-act="rmBarista" data-bid="${b.id}" title="Remove">🗑</button></div>`).join('')}
     <div class="settings-row"><input type="text" id="newBarista" placeholder="Add a barista"><button class="btn primary sm" data-act="addBarista">Add</button></div>
   </div>
+  <div class="card"><h3>Drinks</h3><p class="muted small" style="margin-top:0">These are the choices under Drinks made. Renaming or removing one won't change past assessments.</p>
+    ${state.drinks.slice().sort((a,b)=>a.order-b.order).map((dk,i,arr)=>`<div class="settings-row"><input type="text" class="dName" data-did="${dk.id}" value="${esc(dk.name)}"><button class="iconbtn" data-act="dMove" data-did="${dk.id}" data-d="-1"${i===0?' disabled':''}>↑</button><button class="iconbtn" data-act="dMove" data-did="${dk.id}" data-d="1"${i===arr.length-1?' disabled':''}>↓</button><button class="iconbtn" data-act="dRm" data-did="${dk.id}" title="Remove">🗑</button></div>`).join('')}
+    <div class="settings-row"><input type="text" id="newDrink" placeholder="Add a drink"><button class="btn primary sm" data-act="addDrink">Add</button></div>
+  </div>
   <div class="card"><h3>Objectives</h3><p class="muted small" style="margin-top:0">Edits apply to new assessments. Removing one that has been used retires it so old report cards stay intact.</p>
     ${SECTIONS.map(sec=>`<div style="margin-top:12px"><div class="small" style="font-weight:700;color:var(--teal-d)">${esc(sec)}</div>
       ${objsIn(sec).map((o,i,arr)=>`<div class="settings-row${o.active?'':' archived'}"><input type="text" class="oText" data-oid="${o.id}" value="${esc(o.text)}">
         ${o.active?`<button class="iconbtn" data-act="oMove" data-oid="${o.id}" data-d="-1"${i===0?' disabled':''}>↑</button><button class="iconbtn" data-act="oMove" data-oid="${o.id}" data-d="1"${i===arr.length-1?' disabled':''}>↓</button><button class="iconbtn" data-act="oRm" data-oid="${o.id}" title="Remove">🗑</button>`
         :`<button class="btn sm ghost" data-act="oRestore" data-oid="${o.id}">Restore</button>`}</div>`).join('')}
       <div class="settings-row"><input type="text" class="newObj" data-sec="${esc(sec)}" placeholder="Add an objective"><button class="btn sm ghost" data-act="addObj" data-sec="${esc(sec)}">Add</button></div></div>`).join('')}
-  </div>
-  <div class="card"><h3>Google Sheets connection</h3>
-    <p class="muted small" style="margin-top:0">${url?'Connected. Everyone using this link sees the same data, and photos save to Google Drive.':'Right now data is saved on this device only. Paste your Apps Script web app URL to share data across phones and computers.'}</p>
-    <div class="settings-row"><input type="text" id="sUrl" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(url)}"></div>
-    <div class="row"><button class="btn primary sm" data-act="saveUrl">Save and connect</button>${url?'<button class="btn ghost sm" data-act="clearUrl">Disconnect</button>':''}</div>
-  </div>
-  <div class="card"><h3>Backup</h3><p class="muted small" style="margin-top:0">Download everything as a file, or load a backup. Loading a backup also works for moving data from this device into Google Sheets once connected.</p>
-    <div class="row"><button class="btn ghost sm" data-act="export">⬇ Download backup</button><label class="btn ghost sm file-btn">⬆ Load backup<input type="file" accept=".json,application/json" id="fImport" hidden></label></div>
   </div>`;
 }
 
@@ -551,7 +558,7 @@ document.addEventListener('click',async e=>{
       if(d.r==='NI'&&draft.results[d.oid]){const t=document.querySelector(`textarea.note[data-oid="${d.oid}"]`);if(t)t.focus();}
       break;}
     case 'drink':{const i=draft.drinks.indexOf(d.d);if(i>=0)draft.drinks.splice(i,1);else draft.drinks.push(d.d);
-      draft.drinks.sort((x,y)=>DRINKS.indexOf(x)-DRINKS.indexOf(y));persistDraft();rerenderKeepScroll();break;}
+      {const L=drinkList();const ix=x=>{const i=L.indexOf(x);return i<0?99:i;};draft.drinks.sort((x,y)=>ix(x)-ix(y));}persistDraft();rerenderKeepScroll();break;}
     case 'rmPhoto': draft.photos.splice(Number(d.i),1);persistDraft();refreshPhotos();break;
     case 'saveDraft': saveDraft();break;
     case 'clearDraft':
@@ -581,6 +588,14 @@ document.addEventListener('click',async e=>{
       if(assessmentsFor(b.id).length){if(!await ask(esc(b.name)+' has assessments on file, so they will be marked inactive instead of removed.','Mark inactive'))return;b.active=false;}
       else{if(!await ask('Remove '+esc(b.name)+'?','Remove'))return;state.baristas=state.baristas.filter(x=>x.id!==b.id);}
       await persist('baristas');render();break;}
+    case 'addDrink':{const inp=$('#newDrink');const name=inp.value.trim();if(!name)return;
+      if(state.drinks.some(x=>x.name.toLowerCase()===name.toLowerCase()))return toast('That drink is already on the list','err');
+      const max=Math.max(-1,...state.drinks.map(x=>x.order));state.drinks.push({id:uid(),name,order:max+1,active:true});
+      await persist('drinks');rerenderKeepScroll();$('#newDrink').focus();break;}
+    case 'dMove':{const arr=state.drinks.slice().sort((a,b)=>a.order-b.order);const i=arr.findIndex(x=>x.id===d.did),j=i+Number(d.d);if(j<0||j>=arr.length)return;
+      const t=arr[j].order;arr[j].order=arr[i].order;arr[i].order=t;await persist('drinks');rerenderKeepScroll();break;}
+    case 'dRm':{const x=state.drinks.find(y=>y.id===d.did);if(!x)return;if(!await ask('Remove '+esc(x.name)+' from the drink choices?','Remove'))return;
+      state.drinks=state.drinks.filter(y=>y.id!==x.id);await persist('drinks');rerenderKeepScroll();break;}
     case 'addObj':{const inp=document.querySelector(`input.newObj[data-sec="${d.sec}"]`);const text=inp.value.trim();if(!text)return;
       const max=Math.max(-1,...state.objectives.map(o=>o.order));state.objectives.push({id:uid(),section:d.sec,text,order:max+1,active:true});
       await persist('objectives');rerenderKeepScroll();break;}
@@ -605,7 +620,7 @@ document.addEventListener('click',async e=>{
 });
 
 async function persist(what){
-  try{if(what==='baristas')await api.saveBaristas();else await api.saveObjectives();}
+  try{if(what==='baristas')await api.saveBaristas();else if(what==='drinks')await api.saveDrinks();else await api.saveObjectives();}
   catch(e){toast('Save failed: '+e.message,'err');}
 }
 
@@ -629,6 +644,7 @@ document.addEventListener('change',async e=>{
   else if(t.id==='rDate'){ui.reportAid=t.value;render();}
   else if(t.classList.contains('bName')){const b=state.baristas.find(x=>x.id===t.dataset.bid);const v=t.value.trim();if(b&&v){b.name=v;await persist('baristas');}}
   else if(t.classList.contains('bActive')){const b=state.baristas.find(x=>x.id===t.dataset.bid);if(b){b.active=t.checked;await persist('baristas');rerenderKeepScroll();}}
+  else if(t.classList.contains('dName')){const x=state.drinks.find(y=>y.id===t.dataset.did);const v=t.value.trim();if(x&&v){x.name=v;await persist('drinks');}}
   else if(t.classList.contains('oText')){const o=objById(t.dataset.oid);const v=t.value.trim();if(o&&v){o.text=v;await persist('objectives');}}
   else if(t.id==='fImport'){
     const f=t.files&&t.files[0];if(!f)return;
@@ -644,7 +660,8 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('keydown',e=>{
   if(e.key!=='Enter')return;
-  if(e.target.id==='newBarista'){e.preventDefault();document.querySelector('[data-act="addBarista"]').click();}
+  if(e.target.id==='newDrink'){e.preventDefault();document.querySelector('[data-act="addDrink"]').click();}
+  else if(e.target.id==='newBarista'){e.preventDefault();document.querySelector('[data-act="addBarista"]').click();}
   else if(e.target.classList.contains('newObj')){e.preventDefault();document.querySelector(`[data-act="addObj"][data-sec="${e.target.dataset.sec}"]`).click();}
 });
 
@@ -652,11 +669,13 @@ document.addEventListener('keydown',e=>{
 function applyData(d){
   d=d||{};
   state.baristas=(d.baristas||[]).map(b=>({...b,active:b.active!==false&&b.active!=='false',order:Number(b.order)||0}));
+  state.drinks=(d.drinks||[]).map(x=>({...x,active:x.active!==false&&x.active!=='false',order:Number(x.order)||0}));
   state.objectives=(d.objectives||[]).map(o=>({...o,active:o.active!==false&&o.active!=='false',order:Number(o.order)||0}));
   state.assessments=(d.assessments||[]).map(a=>({...a,results:a.results||{},sectionComments:a.sectionComments||{},drinks:a.drinks||[],photos:a.photos||[]}));
 }
 async function ensureSeed(){
   if(!state.objectives.length){state.objectives=seedObjectives();await api.saveObjectives();}
+  if(!state.drinks.length){state.drinks=DEFAULT_DRINKS.map((name,i)=>({id:uid(),name,order:i,active:true}));try{await api.saveDrinks();}catch(e){}}
   if(!state.baristas.length&&!state.assessments.length){state.baristas=seedBaristas();await api.saveBaristas();}
   saveLocal();
 }
